@@ -50,6 +50,16 @@ function validate(line: string): void {
   if (reason.length === 0) {
     throw new Error("parenthetical reason must be non-empty");
   }
+  // Revision: tighten validation so a malformed alert cannot slip
+  // through on spacing or nesting alone -- no leading/trailing or
+  // double spaces anywhere, and the parenthetical reason must not
+  // itself contain parentheses (which would blur where it ends).
+  if (line !== line.trim() || / {2,}/.test(line)) {
+    throw new Error("line must not have leading, trailing, or double spaces");
+  }
+  if (reason.includes("(") || reason.includes(")")) {
+    throw new Error("parenthetical reason must not contain parentheses");
+  }
 }
 
 validate(LINE);
